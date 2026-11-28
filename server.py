@@ -67,8 +67,13 @@ def read_health():
 def read_photo(file: UploadFile = File(...)):
     try:
         with Image.open(file.file, formats=["JPEG", "PNG"]) as image:
+            print(f"OCR input: {image.width}x{image.height}", flush=True)
             # Some phone photos store their orientation in EXIF metadata.
-            photo = ImageOps.exif_transpose(image).convert("RGB")
+            photo = ImageOps.exif_transpose(image)
+            photo.thumbnail((2000, 2000), Image.Resampling.LANCZOS)
+            photo = photo.convert("RGB")
+            print(f"Tesseract input: {photo.width}x{photo.height}", flush=True)
+            
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise HTTPException(status_code=400, detail="Upload a valid JPEG or PNG image.")
 
