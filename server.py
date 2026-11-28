@@ -1,5 +1,5 @@
 # Server
-from fastapi import FastAPI, path, HTTPException, status, File, UploadFile
+from fastapi import FastAPI, HTTPException, status, File, UploadFile
 from bson import ObjectId
 from fastapi.middleware.cors import CORSMiddleware
 # Python
