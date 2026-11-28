@@ -70,7 +70,7 @@ def read_photo(file: UploadFile = File(...)):
             print(f"OCR input: {image.width}x{image.height}", flush=True)
             # Some phone photos store their orientation in EXIF metadata.
             photo = ImageOps.exif_transpose(image)
-            photo.thumbnail((2000, 2000), Image.Resampling.LANCZOS)
+            photo.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
             photo = photo.convert("RGB")
             print(f"Tesseract input: {photo.width}x{photo.height}", flush=True)
             
