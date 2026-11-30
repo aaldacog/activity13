@@ -12,6 +12,10 @@ import pytesseract
 #     r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 # )
 
+# time
+from time import perf_counter
+
+
 # Mongo
 #from pymongo import MongoClient
 #from pymongo.errors import PyMongoError, DuplicateKeyError
@@ -77,6 +81,7 @@ def read_photo(file: UploadFile = File(...)):
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise HTTPException(status_code=400, detail="Upload a valid JPEG or PNG image.")
 
+    started = perf_counter()
     try:
         # With the next text, the Walmart ticket missed price
         # text = pytesseract.image_to_string(photo, lang="eng", timeout=15)
@@ -88,5 +93,7 @@ def read_photo(file: UploadFile = File(...)):
         raise HTTPException(status_code=500, detail="Tesseract could not process the image.")
     except RuntimeError:
         raise HTTPException(status_code=504, detail="OCR timed out.")
+    finally:
+        print(f"Tesseract elapsed: {perf_counter() - started:.2f}s", flush=True)
 
     return {"text": text.strip()}
