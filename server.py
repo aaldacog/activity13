@@ -1,6 +1,5 @@
 # Server
 from fastapi import FastAPI, HTTPException, status, File, UploadFile
-from bson import ObjectId
 from fastapi.middleware.cors import CORSMiddleware
 # Python
 from pydantic import BaseModel
@@ -17,6 +16,7 @@ from time import perf_counter
 
 
 # Mongo
+# from bson import ObjectId
 #from pymongo import MongoClient
 #from pymongo.errors import PyMongoError, DuplicateKeyError
 
@@ -59,14 +59,6 @@ def read_health():
     return {"message": "FastAPI OCR backend is running!"}
 
 
-# --- Get all robots examples ---
-# @app.get("/ocr")
-# def get_robots():
-#     robots = list(collectionOCR.find())      # Retrieve all documents
-#     for r in robots:
-#         r["_id"] = str(r["_id"])          # Convert ObjectId to string
-#     return robots
-
 @app.post("/ocr")
 def read_photo(file: UploadFile = File(...)):
     try:
@@ -75,7 +67,8 @@ def read_photo(file: UploadFile = File(...)):
             # Some phone photos store their orientation in EXIF metadata.
             photo = ImageOps.exif_transpose(image)
             photo.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
-            photo = photo.convert("RGB")
+            # photo = photo.convert("RGB")
+            photo = ImageOps.autocontrast(photo.convert("L"))
             print(f"Tesseract input: {photo.width}x{photo.height}", flush=True)
             
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
